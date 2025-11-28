@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Ley de Ohm</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #1a1a1a;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+        
+        .instruction {
+            background: #f8f8f8;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            border-left: 3px solid #1a1a1a;
+        }
+        
+        .instruction p {
+            color: #444;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #1a1a1a;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+            background: #fafafa;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: white;
+        }
+        
+        input::placeholder {
+            color: #999;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        button:hover {
+            background: #333;
+        }
+        
+        button:active {
+            background: #000;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+            border-left: 3px solid #c33;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .results {
+            background: #fafafa;
+            padding: 24px;
+            border-radius: 6px;
+            display: none;
+            border: 1.5px solid #e0e0e0;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .results h2 {
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .result-item:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .result-value {
+            color: #1a1a1a;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .power-result {
+            background: #1a1a1a;
+            color: white;
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .power-result .result-label {
+            color: #ccc;
+        }
+        
+        .power-result .result-value {
+            color: white;
+            font-size: 18px;
+        }
+        
+        .formula {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 16px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #666;
+            font-size: 12px;
+            border: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ley de Ohm</h1>
+        <p class="subtitle">Calculadora de circuito CC</p>
+        
+        <div class="instruction">
+            <p>Ingrese dos de las tres variables. El sistema calculará automáticamente el valor faltante y la potencia disipada.</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="voltage">Voltaje (V)</label>
+            <input type="number" id="voltage" placeholder="Voltios" step="any">
+        </div>
+        
+        <div class="input-group">
+            <label for="current">Corriente (I)</label>
+            <input type="number" id="current" placeholder="Amperios" step="any">
+        </div>
+        
+        <div class="input-group">
+            <label for="resistance">Resistencia (R)</label>
+            <input type="number" id="resistance" placeholder="Ohmios" step="any">
+        </div>
+        
+        <button id="calculate-btn" py-click="calculate">Calcular</button>
+        
+        <div id="error" class="error"></div>
+        
+        <div id="results" class="results">
+            <h2>Resultados</h2>
+            <div class="result-item">
+                <span class="result-label">Voltaje (V)</span>
+                <span class="result-value" id="result-v">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Corriente (I)</span>
+                <span class="result-value" id="result-i">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Resistencia (R)</span>
+                <span class="result-value" id="result-r">-</span>
+            </div>
+            <div class="power-result">
+                <span class="result-label">Potencia Disipada (P)</span>
+                <span class="result-value" id="result-p">-</span>
+            </div>
+            <div class="formula" id="formula-used">-</div>
+        </div>
+    </div>
+
+    <script type="py">
+from pyscript import document
+
+def calculate(event):
+    # Obtener valores de entrada
+    voltage_input = document.querySelector("#voltage").value
+    current_input = document.querySelector("#current").value
+    resistance_input = document.querySelector("#resistance").value
+    
+    # Convertir a números o None
+    V = float(voltage_input) if voltage_input else None
+    I = float(current_input) if current_input else None
+    R = float(resistance_input) if resistance_input else None
+    
+    # Contar cuántos valores se proporcionaron
+    provided = sum([V is not None, I is not None, R is not None])
+    
+    error_div = document.querySelector("#error")
+    results_div = document.querySelector("#results")
+    
+    # Validar entrada
+    if provided < 2:
+        error_div.textContent = "Debe ingresar al menos DOS valores."
+        error_div.classList.add("show")
+        results_div.classList.remove("show")
+        return
+    
+    if provided == 3:
+        error_div.textContent = "Ingresó los tres valores. Se usarán los dos primeros para calcular."
+        error_div.classList.add("show")
+    else:
+        error_div.classList.remove("show")
+    
+    formula_used = ""
+    
+    try:
+        # Calcular variable faltante usando Ley de Ohm: V = I * R
+        if V is None:
+            V = I * R
+            formula_used = "V = I × R"
+        elif I is None:
+            I = V / R
+            formula_used = "I = V / R"
+        elif R is None:
+            R = V / I
+            formula_used = "R = V / I"
+        
+        # Validar que los valores sean positivos
+        if V <= 0 or I <= 0 or R <= 0:
+            error_div.textContent = "Error: Todos los valores deben ser positivos."
+            error_div.classList.add("show")
+            results_div.classList.remove("show")
+            return
+        
+        # Calcular potencia: P = V * I (o P = I² * R)
+        P = V * I
+        power_formula = f"P = V × I = {V:.4f} × {I:.4f}"
+        
+        # Mostrar resultados
+        document.querySelector("#result-v").textContent = f"{V:.4f} V"
+        document.querySelector("#result-i").textContent = f"{I:.4f} A"
+        document.querySelector("#result-r").textContent = f"{R:.4f} Ω"
+        document.querySelector("#result-p").textContent = f"{P:.4f} W"
+        document.querySelector("#formula-used").textContent = f"{formula_used} | {power_formula}"
+        
+        results_div.classList.add("show")
+        
+    except Exception as e:
+        error_div.textContent = f"Error en el cálculo: {str(e)}"
+        error_div.classList.add("show")
+        results_div.classList.remove("show")
+    </script>
+</body>
+</html>
